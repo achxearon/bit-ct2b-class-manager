@@ -1,6 +1,7 @@
 /* ==========================================================================
    BIT-CT2B Class Manager — frontend
    ========================================================================== */
+const API_BASE = (window.CLASSROOM_API_BASE || '').replace(/\/+$/, '');
 const appMain = document.getElementById('appMain');
 const modalRoot = document.getElementById('modalRoot');
 const toastRoot = document.getElementById('toastRoot');
@@ -105,14 +106,14 @@ function pctPill(pct) {
 }
 
 async function api(path, options = {}) {
-    const config = { credentials: 'same-origin', ...options };
+    const config = { credentials: 'include', ...options };
     if (options.body !== undefined) {
         config.headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
         config.body = JSON.stringify(options.body);
     }
-    const res = await fetch(`/api${path}`, config);
+    const res = await fetch(`${API_BASE}/api${path}`, config);
     if (res.status === 401) {
-        window.location.href = '/';
+        window.location.href = 'index.html?manual=1';
         throw new Error('Please sign in again.');
     }
     const data = await res.json().catch(() => ({}));
@@ -1602,7 +1603,7 @@ async function boot() {
         try {
             await api('/logout', { method: 'POST' });
         } finally {
-            window.location.href = '/?manual=1';
+            window.location.href = 'index.html?manual=1';
         }
     });
 

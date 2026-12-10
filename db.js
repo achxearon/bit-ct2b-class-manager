@@ -1,8 +1,13 @@
+const fs = require('fs');
 const path = require('path');
 const Database = require('better-sqlite3');
 const bcrypt = require('bcryptjs');
 
-const db = new Database(path.join(__dirname, 'data.db'));
+// DATA_DIR lets Render mount a persistent disk (for example /var/data).
+const dataDir = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : __dirname;
+fs.mkdirSync(dataDir, { recursive: true });
+
+const db = new Database(path.join(dataDir, 'data.db'));
 db.pragma('foreign_keys = ON');
 db.pragma('journal_mode = WAL');
 

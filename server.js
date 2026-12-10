@@ -7,13 +7,61 @@ const db = require('./db');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Render terminates TLS at its proxy, so trust the forwarded protocol.
+app.set('trust proxy', 1);
+
+// The frontend lives on GitHub Pages and the API on Render. Allow those
+// origins to talk to the API with credentials (session cookies).
+const isProduction =
+    process.env.NODE_ENV === 'production' ||
+    process.env.RENDER === 'true' ||
+    Boolean(process.env.RENDER_EXTERNAL_URL);
+
+const allowedOrigins = (
+    process.env.ALLOWED_ORIGINS ||
+    [
+        'https://achxearon.github.io',
+        'http://localhost:3000',
+        'http://127.0.0.1:3000',
+        'http://localhost:8080',
+        'http://127.0.0.1:8080'
+    ].join(',')
+)
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
+app.use((req, res, next) => {
+    const origin = req.headers.origin;
+    if (origin && allowedOrigins.includes(origin)) {
+        res.setHeader('Access-Control-Allow-Origin', origin);
+        res.setHeader('Access-Control-Allow-Credentials', 'true');
+        res.setHeader('Vary', 'Origin');
+    }
+    if (req.method === 'OPTIONS') {
+        res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+        res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+        res.setHeader('Access-Control-Max-Age', '86400');
+        return res.sendStatus(204);
+    }
+    next();
+});
+
 app.use(express.json());
 app.use(
     session({
         secret: process.env.SESSION_SECRET || 'classroom-manager-secret',
         resave: false,
         saveUninitialized: false,
-        cookie: { httpOnly: true, maxAge: 1000 * 60 * 60 * 24 * 30 }
+        proxy: true,
+        cookie: {
+            httpOnly: true,
+            sameSite: process.env.COOKIE_SAMESITE || (isProduction ? 'none' : 'lax'),
+            secure: process.env.COOKIE_SECURE
+                ? process.env.COOKIE_SECURE === 'true'
+                : isProduction,
+            maxAge: 1000 * 60 * 60 * 24 * 30
+        }
     })
 );
 app.use(express.static(path.join(__dirname, 'public')));
@@ -39,6 +87,13 @@ function requireAuth(req, res, next) {
 const DAY_ORDER = `CASE day
     WHEN 'Monday' THEN 1 WHEN 'Tuesday' THEN 2 WHEN 'Wednesday' THEN 3
     WHEN 'Thursday' THEN 4 WHEN 'Friday' THEN 5 WHEN 'Saturday' THEN 6 END`;
+
+// ---------------------------------------------------------------------------
+// Health check (public)
+// ---------------------------------------------------------------------------
+app.get('/api/health', (req, res) => {
+    res.json({ ok: true, service: 'bit-ct2b-class-manager-api' });
+});
 
 // ---------------------------------------------------------------------------
 // Auth

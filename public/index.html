@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sign in · BIT-CT2B Class Manager</title>
-    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="login-body">
     <main class="login-wrap">
@@ -50,7 +50,7 @@
                 <button class="btn primary btn-block" type="submit" id="loginButton">Sign in</button>
 
                 <p class="login-auto" id="autoNote" hidden>Signing you in automatically…</p>
-                <a class="login-manual" id="manualLink" href="/?manual=1">Problems signing in? Use the form</a>
+                <a class="login-manual" id="manualLink" href="?manual=1">Problems signing in? Use the form</a>
             </form>
         </div>
 
@@ -60,7 +60,9 @@
         </footer>
     </main>
 
+    <script src="js/config.js"></script>
     <script>
+        const API_BASE = window.CLASSROOM_API_BASE || '';
         const form = document.getElementById('loginForm');
         const errorBox = document.getElementById('loginError');
         const button = document.getElementById('loginButton');
@@ -72,10 +74,10 @@
 
         if (!manual) {
             autoNote.hidden = false;
-            fetch('/api/autologin', { method: 'POST', credentials: 'same-origin' })
+            fetch(`${API_BASE}/api/autologin`, { method: 'POST', credentials: 'include' })
                 .then((res) => {
                     if (!res.ok) throw new Error('Auto sign-in is unavailable — use the form below.');
-                    window.location.replace('/app.html');
+                    window.location.replace('app.html');
                 })
                 .catch((err) => {
                     autoNote.textContent = err.message;
@@ -91,14 +93,15 @@
 
             try {
                 const body = Object.fromEntries(new FormData(form));
-                const res = await fetch('/api/login', {
+                const res = await fetch(`${API_BASE}/api/login`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
                     body: JSON.stringify(body)
                 });
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.error || 'Unable to sign in.');
-                window.location.href = '/app.html';
+                window.location.href = 'app.html';
             } catch (err) {
                 errorBox.textContent = err.message;
                 button.disabled = false;

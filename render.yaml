@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: bit-ct2b-class-manager-api
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ALLOWED_ORIGINS
+        value: https://achxearon.github.io,http://localhost:3000,http://localhost:8080
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: AUTOLOGIN
+        value: on
+
+    # Render's free plan has an ephemeral filesystem: SQLite data resets when
+    # the service restarts or redeploys. To persist class data, upgrade the
+    # instance and add a disk:
+    #
+    # disk:
+    #   name: classroom-data
+    #   mountPath: /var/data
+    #   sizeGB: 1
+    #
+    # Then add this environment variable:
+    #   - key: DATA_DIR
+    #     value: /var/data
