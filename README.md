@@ -1,9 +1,5 @@
 ![BIT-CT2B Class Manager](assets/banner.svg)
 
-# 👋 Hello, I'm Achxearon
-
-## `</BIT-CT2B>`
-
 ### BIT-CT2B Class Manager
 
 A class mayor's desk for **BIT CT 2B** — the weekly schedule, attendance, recitation, assessments, scores, and class funds kept in one place.
@@ -12,20 +8,21 @@ Built for **class mayors**, not teachers or professors. It is the section's day-
 
 ### Live Preview
 
-The app runs locally at **http://localhost:3000** after `npm start`.
+**https://achxearon.github.io/bit-ct2b-class-manager/**
 
-[![Runs Locally](https://img.shields.io/badge/Runs-Locally-c03a1e?style=for-the-badge)](#run-locally)
+[![Live](https://img.shields.io/badge/Live-GitHub_Pages-c03a1e?style=for-the-badge)](https://achxearon.github.io/bit-ct2b-class-manager/)
 [![Node.js](https://img.shields.io/badge/Node.js-Express-2e6a4c?style=for-the-badge&logo=nodedotjs&logoColor=white)](#stack)
 [![SQLite](https://img.shields.io/badge/SQLite-better--sqlite3-355e7c?style=for-the-badge&logo=sqlite&logoColor=white)](#stack)
 [![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)](#stack)
 [![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)](#stack)
 [![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](#stack)
 [![Hosted on GitHub](https://img.shields.io/badge/Hosted_on-GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/achxearon/bit-ct2b-class-manager)
+[![Render](https://img.shields.io/badge/API-Render-46e3b7?style=for-the-badge&logo=render&logoColor=black)](#hosting)
 
 ## Stack
 
 - **Server:** Node.js and Express 5, with session cookies and hashed passwords via `bcryptjs`.
-- **Database:** SQLite through `better-sqlite3`; one local file, no external services.
+- **Database:** SQLite through `better-sqlite3`; a single file, no external services.
 - **Frontend:** Semantic HTML, modern CSS, and vanilla JavaScript with no build step.
 - **Design:** A printed-register look — warm paper, ink rules, serif headings, mono labels, and a single vermilion accent.
 
@@ -73,39 +70,12 @@ Enter scores per student for any assessment. The summary view shows each student
 
 Track class contributions and expenses in Philippine pesos (₱). The ledger keeps a live total collected, total spent, and current balance, with a per-student contribution history.
 
-Everything is stored locally in SQLite. There are no external services, no accounts to create, and no data leaves the machine running the app.
+Everything is stored in a single SQLite database on the server. There are no third-party services.
 
-## Run locally
+## Hosting
 
-### Requirements
-
-- Node.js 20 or newer
-- npm
-
-
-### Demo account
-
-```text
-Email:    mayor@classroom.app
-Password: mayor123
-```
-
-Automatic sign-in is enabled for class demos. Turn it off with:
-
-```bash
-AUTOLOGIN=off npm start
-```
-
-### Reset the data
-
-Stop the server, delete the database files, and start again:
-
-```bash
-rm -f data.db data.db-wal data.db-shm
-npm start
-```
-
-The app recreates the schema and seed data on its own.
+- **Frontend:** GitHub Pages, deployed from `public/` by a GitHub Actions workflow.
+- **Backend:** Render web service (Node 22+), serving the REST API and SQLite database.
 
 ## Using the app as class mayor
 
@@ -161,6 +131,8 @@ All routes except `POST /api/login` and `POST /api/autologin` require a signed-i
 | `PORT` | `3000` | Port the server listens on |
 | `SESSION_SECRET` | built-in dev secret | Secret used to sign session cookies |
 | `AUTOLOGIN` | on | Set to `off` to require the sign-in form |
+| `DATA_DIR` | app folder | Directory for `data.db` (use a persistent disk path) |
+| `NODE_ENV` | — | Set to `production` for cross-site secure cookies |
 
 ## Data notes
 
