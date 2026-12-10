@@ -1,3 +1,5 @@
+![BIT-CT2B Class Manager](assets/banner.svg)
+
 # 👋 Hello, I'm Achxearon
 
 ## `</BIT-CT2B>`
@@ -134,6 +136,8 @@ classroom-manager/
 ├── server.js            # Express server and REST API
 ├── db.js                # SQLite schema and demo data seeder
 ├── package.json
+├── assets/
+│   └── banner.svg       # README banner
 └── public/
     ├── index.html       # Sign-in page
     ├── app.html         # Application shell
