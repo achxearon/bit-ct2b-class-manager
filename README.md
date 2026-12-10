@@ -82,18 +82,6 @@ Everything is stored locally in SQLite. There are no external services, no accou
 - Node.js 20 or newer
 - npm
 
-### Setup
-
-```bash
-git clone https://github.com/achxearon/bit-ct2b-class-manager.git
-cd bit-ct2b-class-manager
-npm install
-npm start
-```
-
-Open **http://localhost:3000**. The app signs in automatically as the class mayor and opens the dashboard. To see the sign-in form instead, use **http://localhost:3000/?manual=1**.
-
-The database (`data.db`) is created automatically on first run with 10 placeholder students, the BIT CT 2B timetable, and starter class-fund entries. Attendance, recitation, assessments, and scores start empty so the mayor can record real class data.
 
 ### Demo account
 
