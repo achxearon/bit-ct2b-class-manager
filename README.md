@@ -1,14 +1,37 @@
-# BIT-CT2B Class Manager
+# 👋 Hello, I'm Achxearon
+
+## `</BIT-CT2B>`
+
+### BIT-CT2B Class Manager
 
 A class mayor's desk for **BIT CT 2B** — the weekly schedule, attendance, recitation, assessments, scores, and class funds kept in one place.
 
-## Why this exists
+Built for **class mayors**, not teachers or professors. It is the section's day-to-day record book: the roll, the timetable, the daily attendance, the recitation points, the quizzes and scores, and the class fund — without the group-chat archaeology.
 
-This project is built for **class mayors**, not teachers or professors.
+### Live Preview
 
-A class mayor spends the semester keeping the class organized: tracking who is present, recording recitation points, listing quizzes and activities, computing scores, and watching the class fund. Those records usually end up split across group chats, notebooks, and spreadsheets. BIT-CT2B Class Manager puts them in one small web app that the mayor can run on a laptop and open in a browser.
+The app runs locally at **http://localhost:3000** after `npm start`.
 
-It is not a school-wide system and it does not replace official faculty records. It is a day-to-day record book for one section, owned by the class officers.
+[![Runs Locally](https://img.shields.io/badge/Runs-Locally-c03a1e?style=for-the-badge)](#run-locally)
+[![Node.js](https://img.shields.io/badge/Node.js-Express-2e6a4c?style=for-the-badge&logo=nodedotjs&logoColor=white)](#stack)
+[![SQLite](https://img.shields.io/badge/SQLite-better--sqlite3-355e7c?style=for-the-badge&logo=sqlite&logoColor=white)](#stack)
+[![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)](#stack)
+[![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)](#stack)
+[![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](#stack)
+[![Hosted on GitHub](https://img.shields.io/badge/Hosted_on-GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/achxearon/bit-ct2b-class-manager)
+
+## Stack
+
+- **Server:** Node.js and Express 5, with session cookies and hashed passwords via `bcryptjs`.
+- **Database:** SQLite through `better-sqlite3`; one local file, no external services.
+- **Frontend:** Semantic HTML, modern CSS, and vanilla JavaScript with no build step.
+- **Design:** A printed-register look — warm paper, ink rules, serif headings, mono labels, and a single vermilion accent.
+
+## About the project
+
+A class mayor spends the semester keeping the class organized: tracking who is present, recording recitation points, listing quizzes and activities, computing scores, and watching the class fund. Those records usually end up split across group chats, notebooks, and spreadsheets.
+
+BIT-CT2B Class Manager puts them in one small web app that the mayor can run on a laptop and open in a browser. It is not a school-wide system and does not replace official faculty records. It is a day-to-day record book for one section, owned by the class officers.
 
 ## Features
 
@@ -50,23 +73,14 @@ Track class contributions and expenses in Philippine pesos (₱). The ledger kee
 
 Everything is stored locally in SQLite. There are no external services, no accounts to create, and no data leaves the machine running the app.
 
-## Tech stack
-
-| Layer | Technology |
-|---|---|
-| Server | Node.js, Express 5 |
-| Database | SQLite via `better-sqlite3` |
-| Sessions | `express-session`, `bcryptjs` |
-| Frontend | HTML, CSS, vanilla JavaScript — no build step |
-
-## Getting started
+## Run locally
 
 ### Requirements
 
 - Node.js 20 or newer
 - npm
 
-### Run locally
+### Setup
 
 ```bash
 git clone https://github.com/achxearon/bit-ct2b-class-manager.git
@@ -75,9 +89,7 @@ npm install
 npm start
 ```
 
-Open **http://localhost:3000**.
-
-The app signs in automatically as the class mayor and opens the dashboard. To see the sign-in form instead, use **http://localhost:3000/?manual=1**.
+Open **http://localhost:3000**. The app signs in automatically as the class mayor and opens the dashboard. To see the sign-in form instead, use **http://localhost:3000/?manual=1**.
 
 The database (`data.db`) is created automatically on first run with 10 placeholder students, the BIT CT 2B timetable, and starter class-fund entries. Attendance, recitation, assessments, and scores start empty so the mayor can record real class data.
 
@@ -105,7 +117,7 @@ npm start
 
 The app recreates the schema and seed data on its own.
 
-## How to use it as class mayor
+## Using the app as class mayor
 
 1. **Start with the class roll.** Check the seeded students and replace them with the real section list.
 2. **Check the subjects and schedule.** Confirm the course codes, instructors, and weekly time slots for the section.
