@@ -30,7 +30,7 @@ Built for **class mayors**, not teachers or professors. It is the section's day-
 
 A class mayor spends the semester keeping the class organized: tracking who is present, recording recitation points, listing quizzes and activities, computing scores, and watching the class fund. Those records usually end up split across group chats, notebooks, and spreadsheets.
 
-BIT-CT2B Class Manager puts them in one small web app that the mayor can run on a laptop and open in a browser. It is not a school-wide system and does not replace official faculty records. It is a day-to-day record book for one section, owned by the class officers.
+BIT-CT2B Class Manager puts them in one small web app that the mayor can open in a browser. It is not a school-wide system and does not replace official faculty records. It is a day-to-day record book for one section, owned by the class officers.
 
 ## Features
 
@@ -74,8 +74,14 @@ Everything is stored in a single SQLite database on the server. There are no thi
 
 ## Hosting
 
-- **Frontend:** GitHub Pages, deployed from `public/` by a GitHub Actions workflow.
+- **Frontend:** GitHub Pages, deployed from `public/` by a GitHub Actions workflow. The API address is set in `public/js/config.js`.
+  - Live: https://achxearon.github.io/bit-ct2b-class-manager/
 - **Backend:** Render web service (Node 22+), serving the REST API and SQLite database.
+  - API: https://bit-ct2b-class-manager.onrender.com
+
+On Render's free tier, the service sleeps when idle, so the first request can take about 50 seconds. The disk is also ephemeral: `data.db` resets on restart. To keep data, add a Render Disk at `/var/data` and set `DATA_DIR=/var/data`.
+
+Cross-site sign-in requires `NODE_ENV=production` and `ALLOWED_ORIGINS` set to the Pages origin.
 
 ## Using the app as class mayor
 
@@ -94,13 +100,18 @@ classroom-manager/
 ├── server.js            # Express server and REST API
 ├── db.js                # SQLite schema and demo data seeder
 ├── package.json
+├── .github/
+│   └── workflows/
+│       └── pages.yml    # Deploys public/ to GitHub Pages
 ├── assets/
 │   └── banner.svg       # README banner
 └── public/
     ├── index.html       # Sign-in page
     ├── app.html         # Application shell
     ├── css/style.css    # All styles
-    └── js/app.js        # Views, modals, and interactions
+    └── js/
+        ├── config.js    # API base URL
+        └── app.js       # Views, modals, and interactions
 ```
 
 ## API overview
@@ -130,14 +141,16 @@ All routes except `POST /api/login` and `POST /api/autologin` require a signed-i
 |---|---|---|
 | `PORT` | `3000` | Port the server listens on |
 | `SESSION_SECRET` | built-in dev secret | Secret used to sign session cookies |
-| `AUTOLOGIN` | on | Set to `off` to require the sign-in form |
+| `AUTOLOGIN` | on | Set to `off` in production to require the sign-in form |
 | `DATA_DIR` | app folder | Directory for `data.db` (use a persistent disk path) |
 | `NODE_ENV` | — | Set to `production` for cross-site secure cookies |
+| `ALLOWED_ORIGINS` | — | Frontend origin allowed by CORS, e.g. `https://achxearon.github.io` (no path, no trailing slash) |
 
 ## Data notes
 
 - Amounts are displayed in Philippine pesos (₱).
 - Deleting a student or subject also removes its dependent attendance, recitation, assessment, and score records.
+- On Render's free tier, data resets on restart unless a persistent disk is attached.
 - `data.db`, WAL files, and `node_modules/` are ignored by Git. The app regenerates its database from `db.js`.
 
 ## License
