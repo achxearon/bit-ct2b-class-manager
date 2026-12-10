@@ -6,7 +6,7 @@
      ?api=http://localhost:3000
    ========================================================================== */
 (function () {
-    const PRODUCTION_API = 'https://YOUR-ACTUAL-URL.onrender.com';
+    const PRODUCTION_API = 'https://bit-ct2b-class-manager.onrender.com';
     const STORAGE_KEY = 'classroom-api-base';
 
     const params = new URLSearchParams(location.search);
