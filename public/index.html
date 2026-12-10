@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign in · BIT-CT2B Class Manager</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="login-body">
+    <main class="login-wrap">
+        <header class="login-masthead">
+            <div class="brand">
+                <span class="brand-mark">2B</span>
+                <span class="brand-text">BIT-CT2B<small>Class Manager</small></span>
+            </div>
+            <p class="login-masthead-meta">Class register · S.Y. 2026–2027</p>
+        </header>
+
+        <div class="login-main">
+            <section class="login-intro">
+                <p class="login-kicker">Class mayor sign-in</p>
+                <h1>One register<br>for the whole class.</h1>
+                <p class="login-sub">
+                    Schedules, attendance, recitation, assessments, scores and class
+                    funds — kept in one place.
+                </p>
+                <p class="login-demo">
+                    <span>Demo account</span>
+                    <code>mayor@classroom.app</code>
+                    <code>mayor123</code>
+                </p>
+            </section>
+
+            <form class="login-form" id="loginForm">
+                <h2>Sign in</h2>
+                <p class="form-sub">Use your class mayor account.</p>
+
+                <label class="field">
+                    <span>Email address</span>
+                    <input type="email" name="email" placeholder="mayor@classroom.app" autocomplete="username" required>
+                </label>
+
+                <label class="field">
+                    <span>Password</span>
+                    <input type="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+                </label>
+
+                <p class="form-error" id="loginError" role="alert"></p>
+
+                <button class="btn primary btn-block" type="submit" id="loginButton">Sign in</button>
+
+                <p class="login-auto" id="autoNote" hidden>Signing you in automatically…</p>
+                <a class="login-manual" id="manualLink" href="/?manual=1">Problems signing in? Use the form</a>
+            </form>
+        </div>
+
+        <footer class="login-foot">
+            <span>BIT-CT2B · Class Manager</span>
+            <span>Automatic sign-in is on</span>
+        </footer>
+    </main>
+
+    <script>
+        const form = document.getElementById('loginForm');
+        const errorBox = document.getElementById('loginError');
+        const button = document.getElementById('loginButton');
+        const autoNote = document.getElementById('autoNote');
+        const manualLink = document.getElementById('manualLink');
+        const manual = new URLSearchParams(location.search).has('manual');
+
+        if (manual) manualLink.hidden = true;
+
+        if (!manual) {
+            autoNote.hidden = false;
+            fetch('/api/autologin', { method: 'POST', credentials: 'same-origin' })
+                .then((res) => {
+                    if (!res.ok) throw new Error('Auto sign-in is unavailable — use the form below.');
+                    window.location.replace('/app.html');
+                })
+                .catch((err) => {
+                    autoNote.textContent = err.message;
+                    autoNote.style.color = 'var(--red)';
+                });
+        }
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            errorBox.textContent = '';
+            button.disabled = true;
+            button.textContent = 'Signing in…';
+
+            try {
+                const body = Object.fromEntries(new FormData(form));
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Unable to sign in.');
+                window.location.href = '/app.html';
+            } catch (err) {
+                errorBox.textContent = err.message;
+                button.disabled = false;
+                button.textContent = 'Sign in';
+            }
+        });
+    </script>
+</body>
+</html>

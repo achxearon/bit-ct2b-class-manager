@@ -1,0 +1,169 @@
+# BIT-CT2B Class Manager
+
+A class mayor's desk for **BIT CT 2B** — the weekly schedule, attendance, recitation, assessments, scores, and class funds kept in one place.
+
+## Why this exists
+
+This project is built for **class mayors**, not teachers or professors.
+
+A class mayor spends the semester keeping the class organized: tracking who is present, recording recitation points, listing quizzes and activities, computing scores, and watching the class fund. Those records usually end up split across group chats, notebooks, and spreadsheets. BIT-CT2B Class Manager puts them in one small web app that the mayor can run on a laptop and open in a browser.
+
+It is not a school-wide system and it does not replace official faculty records. It is a day-to-day record book for one section, owned by the class officers.
+
+## Features
+
+### Dashboard
+
+A single overview of the class: number of students and subjects, assessment count, fund balance, today's timetable, attendance rate, and the latest recitation activity.
+
+### Class Schedule
+
+A weekly timetable for the section. Each slot stores the subject, day, start and end time, and room. The app warns about overlapping slots so the mayor cannot accidentally double-book a subject.
+
+### Students
+
+The official class roll for the section. Add, edit, search, and remove students. Student records are the base for attendance, recitation, and scores.
+
+### Subjects
+
+The subjects the section actually takes, including course code, full title, instructor, and a color tag used throughout the schedule and subject cards. The seed data follows the BIT CT 2B first-semester load.
+
+### Attendance
+
+Record daily attendance per subject as **present**, **late**, **absent**, or **excused**. The view summarizes each student's attendance rate and the class total for the selected date.
+
+### Recitation
+
+Award **+1** or **+2** recitation points with one click per student, then review the running totals and the full recitation log for each subject.
+
+### Assessments
+
+Create quizzes, exams, and activities with a maximum score, due date, and subject. Assessments are the container for class scores.
+
+### Scores
+
+Enter scores per student for any assessment. The summary view shows each student's totals and percentages for quizzes, exams, activities, and the subject overall.
+
+### Class Funds
+
+Track class contributions and expenses in Philippine pesos (₱). The ledger keeps a live total collected, total spent, and current balance, with a per-student contribution history.
+
+Everything is stored locally in SQLite. There are no external services, no accounts to create, and no data leaves the machine running the app.
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Server | Node.js, Express 5 |
+| Database | SQLite via `better-sqlite3` |
+| Sessions | `express-session`, `bcryptjs` |
+| Frontend | HTML, CSS, vanilla JavaScript — no build step |
+
+## Getting started
+
+### Requirements
+
+- Node.js 20 or newer
+- npm
+
+### Run locally
+
+```bash
+git clone https://github.com/achxearon/bit-ct2b-class-manager.git
+cd bit-ct2b-class-manager
+npm install
+npm start
+```
+
+Open **http://localhost:3000**.
+
+The app signs in automatically as the class mayor and opens the dashboard. To see the sign-in form instead, use **http://localhost:3000/?manual=1**.
+
+The database (`data.db`) is created automatically on first run with 10 placeholder students, the BIT CT 2B timetable, and starter class-fund entries. Attendance, recitation, assessments, and scores start empty so the mayor can record real class data.
+
+### Demo account
+
+```text
+Email:    mayor@classroom.app
+Password: mayor123
+```
+
+Automatic sign-in is enabled for class demos. Turn it off with:
+
+```bash
+AUTOLOGIN=off npm start
+```
+
+### Reset the data
+
+Stop the server, delete the database files, and start again:
+
+```bash
+rm -f data.db data.db-wal data.db-shm
+npm start
+```
+
+The app recreates the schema and seed data on its own.
+
+## How to use it as class mayor
+
+1. **Start with the class roll.** Check the seeded students and replace them with the real section list.
+2. **Check the subjects and schedule.** Confirm the course codes, instructors, and weekly time slots for the section.
+3. **Record attendance daily.** Pick the subject and date, mark each student, and save.
+4. **Award recitation points during class.** Open Recitation, select the subject, and tap +1 or +2 next to a student.
+5. **Add assessments as they are announced.** Create the quiz, exam, or activity with its maximum score before encoding results.
+6. **Encode scores after checking.** Use the Scores view to enter and review each student's result.
+7. **Keep the fund ledger current.** Record every contribution and expense so the balance stays accurate.
+
+## Project structure
+
+```text
+classroom-manager/
+├── server.js            # Express server and REST API
+├── db.js                # SQLite schema and demo data seeder
+├── package.json
+└── public/
+    ├── index.html       # Sign-in page
+    ├── app.html         # Application shell
+    ├── css/style.css    # All styles
+    └── js/app.js        # Views, modals, and interactions
+```
+
+## API overview
+
+| Method | Route | Purpose |
+|---|---|---|
+| POST | `/api/login` | Sign in with email and password |
+| POST | `/api/autologin` | Sign in as the class mayor (demo convenience) |
+| GET | `/api/me` | Current session user |
+| POST | `/api/logout` | End the session |
+| GET | `/api/dashboard` | Dashboard summary |
+| GET/POST/PUT/DELETE | `/api/students` | Class roll |
+| GET/POST/PUT/DELETE | `/api/subjects` | Subjects and instructors |
+| GET/POST/DELETE | `/api/schedule` | Weekly timetable |
+| GET/POST | `/api/attendance` | Daily attendance and summaries |
+| GET/POST/DELETE | `/api/recitations` | Recitation points and totals |
+| GET/POST/DELETE | `/api/assessments` | Quizzes, exams, and activities |
+| GET | `/api/scores/summary` | Per-student score summary |
+| POST | `/api/assessments/:id/scores` | Save scores for an assessment |
+| GET/POST/DELETE | `/api/funds` | Contributions and expenses |
+
+All routes except `POST /api/login` and `POST /api/autologin` require a signed-in session.
+
+## Configuration
+
+| Variable | Default | Effect |
+|---|---|---|
+| `PORT` | `3000` | Port the server listens on |
+| `SESSION_SECRET` | built-in dev secret | Secret used to sign session cookies |
+| `AUTOLOGIN` | on | Set to `off` to require the sign-in form |
+
+## Data notes
+
+- Amounts are displayed in Philippine pesos (₱).
+- Deleting a student or subject also removes its dependent attendance, recitation, assessment, and score records.
+- `data.db`, WAL files, and `node_modules/` are ignored by Git. The app regenerates its database from `db.js`.
+
+## License
+
+ISC. Made as a class project for **BIT CT 2B**.
